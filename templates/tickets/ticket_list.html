@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Tickets</h1>
+  <a class="btn" href="{% url 'ticket_create' %}">New ticket</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-label">Open</span><span class="stat-value">{{ stats.open }}</span></div>
+  {% if user.is_agent %}
+  <div class="stat"><span class="stat-label">Unassigned</span><span class="stat-value">{{ stats.unassigned }}</span></div>
+  {% endif %}
+  <div class="stat"><span class="stat-label">Resolved</span><span class="stat-value">{{ stats.resolved }}</span></div>
+</div>
+
+<div class="toolbar">
+  <div class="pills">
+    {% for key, label in filters %}
+    <a class="pill {% if key == current %}active{% endif %}"
+       href="?filter={{ key }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="search">
+    <input type="hidden" name="filter" value="{{ current }}">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search tickets">
+  </form>
+</div>
+
+<div class="card table-card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Subject</th>
+        {% if user.is_agent %}<th>Requester</th>{% endif %}
+        <th>Status</th>
+        <th>Priority</th>
+        {% if user.is_agent %}<th>Assignee</th>{% endif %}
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.subject }}</td>
+        {% if user.is_agent %}<td>{{ t.requester.username }}</td>{% endif %}
+        <td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td>
+        <td><span class="badge priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
+        {% if user.is_agent %}<td class="muted">{{ t.assignee.username|default:"Unassigned" }}</td>{% endif %}
+        <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty">No tickets match.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
