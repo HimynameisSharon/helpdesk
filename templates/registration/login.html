@@ -7,6 +7,7 @@
     {{ form.as_p }}
     <button type="submit" class="btn">Log in</button>
   </form>
+  <p class="auth-switch"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
   <p class="auth-switch">New here? <a href="{% url 'signup' %}">Create an account</a></p>
 </div>
 {% endblock %}

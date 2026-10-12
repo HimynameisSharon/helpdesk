@@ -1,5 +1,6 @@
 /* ---------- Design tokens: edit these to re-theme everything ---------- */
 :root {
+  color-scheme: light;
   --bg: #f6f7fb;
   --surface: #ffffff;
   --surface-2: #f1f3f9;
@@ -13,21 +14,20 @@
   --sidebar-w: 220px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12141b;
-    --surface: #1a1d27;
-    --surface-2: #222634;
-    --text: #e8eaf1;
-    --muted: #9aa1b2;
-    --border: #2c3142;
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
-    --primary-soft: #262a45;
-  }
+/* Dark theme: same names, different values. The page's data-theme attribute
+   decides which set applies, and a little JavaScript in base.html sets it. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12141b;
+  --surface: #1a1d27;
+  --surface-2: #222634;
+  --text: #e8eaf1;
+  --muted: #9aa1b2;
+  --border: #2c3142;
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-soft: #262a45;
 }
-
-/* ---------- Base ---------- */
 * { box-sizing: border-box; }
 
 body {
@@ -255,3 +255,58 @@ input:focus, select:focus, textarea:focus {
 
 .table-card { overflow-x: auto; }
 .muted { color: var(--muted); }
+
+/* ---------- Icons, avatar, theme toggle ---------- */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-nav a { display: flex; align-items: center; gap: 0.65rem; }
+
+.side-user { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+
+.who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; }
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.side-actions { display: flex; gap: 0.5rem; }
+.side-actions form { flex: 1; margin: 0; }
+.side-actions .btn-ghost { width: 100%; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+/* Show the moon in light mode and the sun in dark mode. */
+.theme-sun { display: none; }
+:root[data-theme="dark"] .theme-sun { display: block; }
+:root[data-theme="dark"] .theme-moon { display: none; }
