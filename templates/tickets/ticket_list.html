@@ -26,6 +26,7 @@
   </form>
 </div>
 
+{% if tickets %}
 <div class="card table-card">
   <table class="table">
     <thead>
@@ -43,17 +44,36 @@
       {% for t in tickets %}
       <tr>
         <td>{{ t.id }}</td>
-        <td>{{ t.subject }}</td>
+        <td><a href="{% url 'ticket_detail' t.pk %}">{{ t.subject }}</a></td>
         {% if user.is_agent %}<td>{{ t.requester.username }}</td>{% endif %}
         <td><span class="badge status-{{ t.status }}">{{ t.get_status_display }}</span></td>
         <td><span class="badge priority-{{ t.priority }}">{{ t.get_priority_display }}</span></td>
         {% if user.is_agent %}<td class="muted">{{ t.assignee.username|default:"Unassigned" }}</td>{% endif %}
         <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
       </tr>
-      {% empty %}
-      <tr><td colspan="7" class="empty">No tickets match.</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+
+{% else %}
+<div class="card empty-state">
+  <svg class="icon empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
+    <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+  </svg>
+  {% if query or current != "all" %}
+    <h2>No tickets match</h2>
+    <p>Try a different filter or search term.</p>
+    <a class="btn btn-secondary" href="{% url 'ticket_list' %}">Clear filters</a>
+  {% elif user.is_agent %}
+    <h2>No tickets yet</h2>
+    <p>New requests will show up here as soon as they come in.</p>
+  {% else %}
+    <h2>You haven't submitted any tickets</h2>
+    <p>Having trouble with a laptop, an account, or the network? Tell us and we'll help.</p>
+    <a class="btn" href="{% url 'ticket_create' %}">Submit your first request</a>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}

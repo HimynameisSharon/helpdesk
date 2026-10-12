@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'ticket_list' %}">Tickets</a> / #{{ ticket.id }}</p>
+
+<div class="detail-head">
+  <h1>{{ ticket.subject }}</h1>
+  <span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+  <span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+</div>
+
+<div class="detail-layout">
+  <section class="thread">
+    <article class="msg">
+      <div class="msg-meta"><strong>{{ ticket.requester.username }}</strong> · {{ ticket.created_at|timesince }} ago</div>
+      <div class="msg-body">{{ ticket.description|linebreaksbr }}</div>
+    </article>
+
+    {% for c in comments %}
+    <article class="msg {% if c.is_internal %}msg-internal{% endif %}">
+      <div class="msg-meta">
+        <strong>{{ c.author.username }}</strong>
+        {% if c.author.is_agent %}· agent{% endif %}
+        {% if c.is_internal %}· internal note, visible to agents only{% endif %}
+        · {{ c.created_at|timesince }} ago
+      </div>
+      <div class="msg-body">{{ c.body|linebreaksbr }}</div>
+    </article>
+    {% endfor %}
+
+    <form method="post" class="card reply-box">
+      {% csrf_token %}
+      {{ comment_form.body.errors }}
+      {{ comment_form.body }}
+      <div class="reply-actions">
+        {% if user.is_agent %}
+        <label class="check">{{ comment_form.is_internal }} Internal note</label>
+        {% endif %}
+        <button type="submit" name="action" value="reply" class="btn">Send reply</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="side-panel card">
+    <dl class="meta">
+      <dt>Requester</dt><dd>{{ ticket.requester.username }}</dd>
+      <dt>Category</dt><dd>{{ ticket.get_category_display }}</dd>
+      <dt>Created</dt><dd>{{ ticket.created_at|date:"d M Y, H:i" }}</dd>
+      {% if ticket.resolved_at %}
+      <dt>Resolved</dt><dd>{{ ticket.resolved_at|date:"d M Y, H:i" }}</dd>
+      {% endif %}
+      {% if not user.is_agent %}
+      <dt>Assigned to</dt><dd>{{ ticket.assignee.username|default:"Not yet assigned" }}</dd>
+      {% endif %}
+    </dl>
+
+    {% if update_form %}
+    <form method="post" class="update-form">
+      {% csrf_token %}
+      <label>Status {{ update_form.status }}</label>
+      <label>Priority {{ update_form.priority }}</label>
+      <label>Assignee {{ update_form.assignee }}</label>
+      <button type="submit" name="action" value="update" class="btn btn-secondary">Save changes</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

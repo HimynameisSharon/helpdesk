@@ -310,3 +310,45 @@ input:focus, select:focus, textarea:focus {
 .theme-sun { display: none; }
 :root[data-theme="dark"] .theme-sun { display: block; }
 :root[data-theme="dark"] .theme-moon { display: none; }
+
+/* ---------- Flash messages ---------- */
+.messages { margin-bottom: 1.25rem; }
+
+.flash {
+  max-height: 6rem;
+  overflow: hidden;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  animation: flash-out 0.5s ease 8s forwards;
+}
+.flash-success { border-left-color: #059669; }
+.flash-error { border-left-color: #dc2626; }
+.flash-warning { border-left-color: #d97706; }
+.flash-info { border-left-color: var(--primary); }
+
+/* After 8 seconds, fade out and collapse so the page doesn't jump. */
+@keyframes flash-out {
+  to {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+}
+
+/* ---------- Empty states ---------- */
+.empty-state { text-align: center; padding: 3rem 1.5rem; }
+.empty-icon { width: 44px; height: 44px; margin-bottom: 0.75rem; color: var(--muted); stroke-width: 1.5; }
+.empty-state h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+.empty-state p { max-width: 380px; margin: 0 auto 1.25rem; color: var(--muted); }
